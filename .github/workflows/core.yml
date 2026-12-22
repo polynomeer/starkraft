@@ -7,6 +7,8 @@ on:
       - "core.tests/**"
       - "content/**"
       - "bots/**"
+      - "game.logic/**"
+      - "game.tests/**"
       - "global.json"
       - ".github/workflows/core.yml"
   pull_request:
@@ -15,6 +17,8 @@ on:
       - "core.tests/**"
       - "content/**"
       - "bots/**"
+      - "game.logic/**"
+      - "game.tests/**"
       - "global.json"
       - ".github/workflows/core.yml"
 
@@ -36,6 +40,8 @@ jobs:
         env:
           SAMJAE_HASH_OUT: ${{ github.workspace }}/hashes-${{ matrix.os }}.txt
         run: dotnet test --project core.tests -c Release
+      - name: Run client logic tests
+        run: dotnet test --project game.tests -c Release
       - uses: actions/upload-artifact@v4
         with:
           name: core-hashes-${{ matrix.os }}
