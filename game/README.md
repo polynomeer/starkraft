@@ -8,7 +8,7 @@ Godot 4.7 .NET판 프로젝트다. 규칙은 `core/`, 입력 규칙과 매치 �
 dotnet build game && godot-mono --path game
 ```
 
-실제 마우스·키 이벤트로 클릭 좌표와 첫 운영(채집, 생산, 건설, 공격 이동)을 확인한다. 실패하면 종료 코드가 1이다.
+실제 마우스·키 이벤트로 클릭 좌표, 첫 운영(채집, 생산, 건설, 공격 이동), HUD 버튼과 미니맵, 창 크기별 배치, 재시작을 확인한다. 실패하면 종료 코드가 1이다.
 
 ```bash
 godot-mono --headless --path game -- --input-test
@@ -20,4 +20,4 @@ P0와 같은 조건의 성능 측정이다. 다른 작업과 동시에 돌리지
 godot-mono --path game --resolution 1440x900 -- --bench 30 --bench-cam crowd
 ```
 
-그 밖의 옵션은 `--seed N`, `--shot FILE.png --shot-after 초`, `--bench-cam map`, `--units N`, `--out FILE.json`이다.
+그 밖의 옵션은 `--seed N`, `--shot FILE.png --shot-after 초 --shot-show hall|army|menu|help`, `--bench-cam map`, `--units N`, `--out FILE.json`이다.
