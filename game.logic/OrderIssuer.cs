@@ -35,9 +35,9 @@ internal sealed class OrderIssuer
     }
 
     /// <summary>Attacks the enemy under the pointer or attack-moves to the ground. A friendly entity is refused, never selected.</summary>
-    public InputFeedback AttackOrAttackMove(WorldPoint at, bool queued)
+    public InputFeedback AttackOrAttackMove(WorldPoint at, ScreenPoint? screen, bool queued)
     {
-        if (_picker.EntityAt(at) is int target)
+        if (_picker.EntityAt(at, screen) is int target)
         {
             return _picker.IsOwn(target) ? Refused(InputNotice.InvalidAttackTarget) : Attack(target, queued);
         }
@@ -64,10 +64,10 @@ internal sealed class OrderIssuer
     }
 
     /// <summary>Right click with nothing armed: attack an enemy, work on a site or resource, otherwise move.</summary>
-    public InputFeedback Context(WorldPoint at, Modifiers modifiers)
+    public InputFeedback Context(WorldPoint at, ScreenPoint? screen, Modifiers modifiers)
     {
         bool queued = modifiers.HasFlag(Modifiers.Shift);
-        int? target = _picker.EntityAt(at);
+        int? target = _picker.EntityAt(at, screen);
         if (target is int enemy && !_picker.IsOwn(enemy))
         {
             return Attack(enemy, queued);

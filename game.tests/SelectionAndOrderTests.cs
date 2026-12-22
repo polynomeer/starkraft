@@ -60,6 +60,37 @@ public sealed class SelectionAndOrderTests
     }
 
     [Fact]
+    public void Clicking_a_drawn_body_counts_even_far_above_the_feet()
+    {
+        Field field = Standard();
+        ScreenPoint feet = field.On(Gunner);
+        var head = new ScreenPoint(feet.X, feet.Y - 58);
+        field.LeftClick(head);
+        Assert.True(field.Input.Selection.IsEmpty);
+        field.BodyHeight = 60;
+        field.LeftClick(head);
+        Assert.Equal(new[] { Gunner }, field.Input.Selection.Ids);
+
+        ScreenPoint enemy = field.On(EnemySeen);
+        field.Input.RightPress(new ScreenPoint(enemy.X, enemy.Y - 58));
+        Assert.Equal(EnemySeen, field.TheCommand<PlayerCommand.Attack>().Target);
+    }
+
+    [Fact]
+    public void Of_overlapping_bodies_the_one_in_front_is_clicked()
+    {
+        var field = new Field(new[] { Unit(Local, "gunner", 11, 11), Unit(Local, "gunner", 10, 10), Building(Local, "hall", 11, 12), Unit(Enemy, "artisan", 28, 28) })
+        {
+            BodyHeight = 90,
+        };
+        ScreenPoint back = field.On(2);
+        field.LeftClick(new ScreenPoint(back.X, back.Y - 2)); // the feet of the one behind, covered by the one in front
+        Assert.Equal(new[] { 1 }, field.Input.Selection.Ids);
+        field.LeftClick(new ScreenPoint(back.X, back.Y - 80)); // above the front one's head
+        Assert.Equal(new[] { 2 }, field.Input.Selection.Ids);
+    }
+
+    [Fact]
     public void A_box_is_measured_on_screen_not_in_the_world()
     {
         Field field = Standard();

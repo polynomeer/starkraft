@@ -11,25 +11,29 @@ public sealed class Picker
     private readonly Simulation _simulation;
     private readonly World _world;
     private readonly int _player;
+    private readonly IBattleView? _view;
 
-    public Picker(Simulation simulation, int player)
+    /// <summary>Without a view, only positions on the ground count.</summary>
+    public Picker(Simulation simulation, int player, IBattleView? view = null)
     {
+        _view = view;
         _simulation = simulation;
         _world = simulation.World;
         _player = player;
     }
 
     /// <summary>
-    /// The unit or building at the point, or null. A click on a unit's body wins, then the building whose footprint it
-    /// is in, then the nearest unit in reach. This keeps both a unit beside a wall and the wall itself clickable.
+    /// The unit or building at the point, or null. The front-most unit drawn under the pointer wins, then a unit whose
+    /// circle holds the point, then a building by footprint or drawing, then the nearest unit in reach. A minimap click
+    /// has no screen point, so drawings do not count.
     /// </summary>
-    public int? EntityAt(WorldPoint at, bool ownOnly = false)
+    public int? EntityAt(WorldPoint at, ScreenPoint? screen = null, bool ownOnly = false)
     {
         int? best = null;
         (int Tier, long Distance) bestRank = default;
         foreach (int id in _world.Tags)
         {
-            if (!_world.IsAttackable(id) || !(IsOwn(id) || (!ownOnly && IsVisible(id))) || RankOf(id, at) is not (int, long) rank)
+            if (!_world.IsAttackable(id) || !(IsOwn(id) || (!ownOnly && IsVisible(id))) || RankOf(id, at, screen) is not (int, long) rank)
             {
                 continue;
             }
@@ -84,22 +88,29 @@ public sealed class Picker
         return false;
     }
 
-    private (int Tier, long Distance)? RankOf(int id, WorldPoint at)
+    private (int Tier, long Distance)? RankOf(int id, WorldPoint at, ScreenPoint? screen)
     {
+        bool drawnHere = screen is ScreenPoint point && _view != null && _view.CoversBody(id, point);
         long distance = DistanceSquared(id, at);
         if (_world.Footprints.TryGet(id, out BuildingFootprint footprint))
         {
             int x = at.X.FloorToInt() - footprint.TileX;
             int y = at.Y.FloorToInt() - footprint.TileY;
-            return x >= 0 && x < footprint.Width && y >= 0 && y < footprint.Height ? (1, distance) : null;
+            return drawnHere || (x >= 0 && x < footprint.Width && y >= 0 && y < footprint.Height) ? (2, distance) : null;
+        }
+
+        if (drawnHere)
+        {
+            Position feet = _world.Positions.Get(id);
+            return (0, -((long)feet.X.Raw + feet.Y.Raw));
         }
 
         if (distance <= Squared(_simulation.Content.RadiusOf(_world.Tags.Get(id).TypeId)))
         {
-            return (0, distance);
+            return (1, distance);
         }
 
-        return distance <= Squared(Reach) ? (2, distance) : null;
+        return distance <= Squared(Reach) ? (3, distance) : null;
     }
 
     private long DistanceSquared(int id, WorldPoint at)

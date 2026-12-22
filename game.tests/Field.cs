@@ -72,6 +72,15 @@ internal sealed class Field : IBattleView
 
     public ScreenPoint ToScreen(Position world) => At(world.X.Raw / (float)Fix.OneRaw, world.Y.Raw / (float)Fix.OneRaw);
 
+    /// <summary>How tall bodies are drawn, in pixels. Zero by default, so only ground positions count.</summary>
+    public float BodyHeight { get; set; }
+
+    public bool CoversBody(int entity, ScreenPoint at)
+    {
+        ScreenPoint feet = On(entity);
+        return BodyHeight > 0 && System.MathF.Abs(at.X - feet.X) <= 20 && at.Y <= feet.Y && at.Y >= feet.Y - BodyHeight;
+    }
+
     public static ScreenPoint At(float x, float y) => new((x - y) * HalfWidth, (x + y) * HalfHeight);
 
     public ScreenPoint On(int entity) => ToScreen(World.Positions.Get(entity));

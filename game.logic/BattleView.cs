@@ -20,4 +20,7 @@ public interface IBattleView
 {
     WorldPoint ToWorld(ScreenPoint screen);
     ScreenPoint ToScreen(Position world);
+
+    /// <summary>Whether the entity's drawn body is under the point. Bodies stand taller than the tile they occupy.</summary>
+    bool CoversBody(int entity, ScreenPoint at);
 }

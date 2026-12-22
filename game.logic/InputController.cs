@@ -55,7 +55,7 @@ public sealed class InputController
         _session = session;
         _world = session.Simulation.World;
         _view = view;
-        _picker = new Picker(session.Simulation, session.LocalPlayer);
+        _picker = new Picker(session.Simulation, session.LocalPlayer, view);
         Selection = new Selection(session.Simulation);
         _orders = new OrderIssuer(session, Selection, _picker);
         session.AfterTick += _ => DropDead();
@@ -69,10 +69,12 @@ public sealed class InputController
     public bool PauseOverlayOpen { get; private set; }
     public bool HelpOverlayOpen { get; private set; }
 
+    public bool Dragging => _drag != null;
+
     /// <summary>The selection box to draw, or null while the drag is too small to show.</summary>
     public DragBox? VisibleDrag => _drag is DragBox drag && drag.Exceeds(BoxDrawPixels) ? drag : null;
 
-    private bool OverlayOpen => PauseOverlayOpen || HelpOverlayOpen;
+    public bool OverlayOpen => PauseOverlayOpen || HelpOverlayOpen;
 
     public IReadOnlyList<InputFeedback> DrainFeedback()
     {
@@ -130,7 +132,7 @@ public sealed class InputController
 
         if (Armed != ArmedMode.None)
         {
-            ConfirmArmed(_view.ToWorld(at), modifiers, onMinimap: false);
+            ConfirmArmed(_view.ToWorld(at), at, modifiers);
             return;
         }
 
@@ -161,7 +163,7 @@ public sealed class InputController
         }
         else
         {
-            SelectAt(_view.ToWorld(at), additive);
+            SelectAt(_view.ToWorld(at), at, additive);
         }
     }
 
@@ -169,7 +171,7 @@ public sealed class InputController
     {
         if (!OverlayOpen)
         {
-            Command(_view.ToWorld(at), modifiers, onMinimap: false);
+            Command(_view.ToWorld(at), at, modifiers);
         }
     }
 
@@ -183,7 +185,7 @@ public sealed class InputController
 
         if (Armed != ArmedMode.None)
         {
-            ConfirmArmed(at, modifiers, onMinimap: true);
+            ConfirmArmed(at, null, modifiers);
             return;
         }
 
@@ -194,7 +196,7 @@ public sealed class InputController
     {
         if (!OverlayOpen)
         {
-            Command(at, modifiers, onMinimap: true);
+            Command(at, null, modifiers);
         }
     }
 
@@ -279,21 +281,23 @@ public sealed class InputController
         _rallyBuilding = 0;
     }
 
-    private void Command(WorldPoint at, Modifiers modifiers, bool onMinimap)
+    /// <summary>A click without a screen point came from the minimap.</summary>
+    private void Command(WorldPoint at, ScreenPoint? screen, Modifiers modifiers)
     {
         if (Armed != ArmedMode.None)
         {
-            ConfirmArmed(at, modifiers, onMinimap);
+            ConfirmArmed(at, screen, modifiers);
         }
         else if (Selection.Units().Count > 0)
         {
-            Report(InMap(at) ? _orders.Context(at, modifiers) : Refusal(InputNotice.OutsideMap), at, onMinimap);
+            Report(InMap(at) ? _orders.Context(at, screen, modifiers) : Refusal(InputNotice.OutsideMap), at, screen == null);
         }
     }
 
     /// <summary>A refused confirm leaves the mode armed and the selection as it was.</summary>
-    private void ConfirmArmed(WorldPoint at, Modifiers modifiers, bool onMinimap)
+    private void ConfirmArmed(WorldPoint at, ScreenPoint? screen, Modifiers modifiers)
     {
+        bool onMinimap = screen == null;
         bool queued = modifiers.HasFlag(Modifiers.Shift);
         InputFeedback outcome;
         if (Armed == ArmedMode.Build && onMinimap)
@@ -309,7 +313,7 @@ public sealed class InputController
             outcome = Armed switch
             {
                 ArmedMode.Move => _orders.Move(at, queued),
-                ArmedMode.Attack => _orders.AttackOrAttackMove(at, queued),
+                ArmedMode.Attack => _orders.AttackOrAttackMove(at, screen, queued),
                 ArmedMode.Patrol => _orders.Patrol(at, queued),
                 ArmedMode.Rally => _orders.Rally(_rallyBuilding, at),
                 ArmedMode.Build => _orders.Build(BuildTypeId!, BuildTile(at)),
@@ -325,9 +329,9 @@ public sealed class InputController
         Report(outcome, at, onMinimap);
     }
 
-    private void SelectAt(WorldPoint at, bool additive)
+    private void SelectAt(WorldPoint at, ScreenPoint screen, bool additive)
     {
-        int? hit = _picker.EntityAt(at, ownOnly: true);
+        int? hit = _picker.EntityAt(at, screen, ownOnly: true);
         if (additive)
         {
             if (hit is int toggled)

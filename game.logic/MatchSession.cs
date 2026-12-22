@@ -33,6 +33,9 @@ public sealed class MatchSession
     public int LocalPlayer { get; }
     public bool Paused { get; set; }
 
+    /// <summary>Local commands waiting for the next tick.</summary>
+    public IReadOnlyList<PlayerCommand> Pending => _pending;
+
     /// <summary>How far the current frame is between the last tick and the next, from 0 to 1. For drawing only.</summary>
     public float TickFraction => (float)Math.Clamp(_accumulated / TickSeconds, 0.0, 1.0);
 
