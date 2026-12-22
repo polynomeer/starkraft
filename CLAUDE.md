@@ -15,7 +15,8 @@ Modules:
 - `client/` — Go headless CLI client (`cmd/client`) and bot (`cmd/bot`).
 - `shared-protocol/` — JSON schema + golden envelopes for wire protocol v1.
 - `core/`, `core.tests/`, `content/`, `bots/` — C# rewrite of the rule core in progress, see `docs/p1-core-port-plan.md`. `CoreBoundaryTests` bans floating point, IO and engine use in `core/`. Recorded bot matches in `core.tests/fixtures/replays/` must keep reproducing; after an intended rule change regenerate them with `SAMJAE_WRITE_REPLAYS=1 dotnet test --project core.tests` and explain why in the commit.
-- `spike/` — P0 Godot baseline scene and its own older core copy. Kept for re-measuring until P2 starts; do not build on it.
+- `game.logic/`, `game.tests/` — engine-free C# client logic (match session, selection, input state machine for `COMMAND_CONTRACT.md`), see `docs/p2-client-plan.md`. Must not reference Godot; the Godot project will be `game/`.
+- `spike/` — P0 Godot baseline scene and its own older core copy. Kept for re-measuring until `game/` passes P2 step 2; do not build on it.
 
 Gradle includes only `sim` and `tools`; `server` and `client` are independent Go modules (run `go` commands inside each directory).
 
@@ -44,6 +45,7 @@ cd client && go test ./... && go vet ./...
 # CI also enforces: go mod tidy leaves go.mod/go.sum unchanged
 
 dotnet test --project core.tests                 # C# rule core tests (.NET 10 SDK)
+dotnet test --project game.tests                 # C# client logic tests
 dotnet test --project core.tests --filter-class Samjae.Core.Tests.FixTests  # single class
 
 ./scripts/e2e_server_bots_smoke.sh               # server + 2 bots + replaycheck

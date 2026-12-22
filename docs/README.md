@@ -46,6 +46,7 @@
 | 디자인 적용 | `sampajeon-application-plan.md` | 삼재 시안을 게임에 적용하는 단계별 계획 |
 | 전체 개선안 | `architecture-renewal-proposal.md` | 구조, 기술 선택, 범위를 포함한 개편 제안 (P0 결과 포함) |
 | P1 코어 이식 계획 | `p1-core-port-plan.md` | Kotlin 규칙 코어를 C#으로 옮기는 범위, 순서, 테스트 목록 |
+| P2 클라이언트 계획 | `p2-client-plan.md` | Godot 클라이언트의 단계, 통과 기준, 입력 규칙에서 정한 것 |
 | 상위 설계 | `architecture-overview.md` | 모듈 책임과 데이터 흐름 |
 | 기술 심화 | `technical-deep-dive.md` | 결정론, 서버 경계, replay 중심 설계 해설 |
 | 시뮬레이션 내부 | `simulation-architecture.md` | `sim` 내부 구조와 성능/결정론 원칙 |

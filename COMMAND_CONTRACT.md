@@ -16,6 +16,10 @@ Implementation: `sim/src/main/kotlin/client/GameScreen.kt` (`GameInputController
 and `sim/src/main/kotlin/client/GdxClientRuntime.kt` (`executeAction`, `issueLeftClick`, `issueRightClick`,
 `issueMinimapLeftClick`, `issueMinimapRightClick`, `placeBuildingAt`).
 
+The C# client implements this contract in `game.logic/InputController.cs`, tested by `game.tests/CommandContractTests.cs`.
+"Current client" below means the Kotlin client; where the C# client differs on purpose, see
+[docs/p2-client-plan.md](docs/p2-client-plan.md).
+
 ## Principles
 
 1. The sim remains authoritative.
