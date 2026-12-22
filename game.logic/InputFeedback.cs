@@ -32,6 +32,10 @@ public enum InputNotice : byte
     InvalidBuildPlacement,
     PlaceBuildInMainView,
     OutsideMap,
+    NotEnoughResources,
+    MissingRequirement,
+    QueueFull,
+    AlreadyResearched,
 }
 
 /// <summary>What the screen and sound should show for one input. It is never read by the rules.</summary>

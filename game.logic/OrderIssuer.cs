@@ -96,10 +96,10 @@ internal sealed class OrderIssuer
     {
         GameAction.Hold => Hold(),
         GameAction.Train train => ToBuilding(
-            _selection.FirstBuilding((id, def) => def.SupportsTraining && Produces(id, _session.Simulation.Content.UnitOrNull(train.TypeId)?.ProducerTypes)),
+            _selection.TrainerOf(train.TypeId),
             InputNotice.SelectProducer, id => new PlayerCommand.Train(_player, id, train.TypeId)),
         GameAction.Research research => ToBuilding(
-            _selection.FirstBuilding((id, def) => def.SupportsResearch && Produces(id, _session.Simulation.Content.TechOrNull(research.TechId)?.ProducerTypes)),
+            _selection.ResearcherOf(research.TechId),
             InputNotice.SelectProducer, id => new PlayerCommand.Research(_player, id, research.TechId)),
         GameAction.CancelBuild => ToBuilding(
             _selection.FirstBuilding((id, _) => _world.ConstructionSites.Has(id)),
@@ -157,18 +157,6 @@ internal sealed class OrderIssuer
 
         _session.Issue(command(id));
         return new InputFeedback(FeedbackKind.CommandIssued);
-    }
-
-    /// <summary>As in the core: a finished building, and an empty producer list means any of them will do.</summary>
-    private bool Produces(int building, IReadOnlyList<string>? producerTypes)
-    {
-        if (producerTypes == null || _world.ConstructionSites.Has(building))
-        {
-            return false;
-        }
-
-        string type = _world.Tags.Get(building).TypeId;
-        return producerTypes.Count == 0 || System.Linq.Enumerable.Contains(producerTypes, type);
     }
 
     private static InputFeedback Refused(InputNotice notice) => new(FeedbackKind.Rejected, notice);

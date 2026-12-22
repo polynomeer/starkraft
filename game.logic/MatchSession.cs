@@ -16,10 +16,15 @@ public sealed class MatchSession
     /// <summary>After a stall the match continues from here instead of racing to catch up.</summary>
     public const int MaxTicksPerAdvance = 5;
 
+    /// <summary>Speed steps in percent.</summary>
+    public static readonly IReadOnlyList<int> Speeds = new[] { 50, 100, 150, 200, 300, 400 };
+    private const int NormalSpeed = 1;
+
     private readonly IReadOnlyList<IBot> _bots;
     private readonly ReplayRecorder _recorder;
     private readonly List<PlayerCommand> _pending = new();
     private double _accumulated;
+    private int _speed = NormalSpeed;
 
     public MatchSession(Scenario scenario, GameContent content, int localPlayer, params IBot[] bots)
     {
@@ -32,6 +37,7 @@ public sealed class MatchSession
     public Simulation Simulation { get; }
     public int LocalPlayer { get; }
     public bool Paused { get; set; }
+    public int SpeedPercent => Speeds[_speed];
 
     /// <summary>Local commands waiting for the next tick.</summary>
     public IReadOnlyList<PlayerCommand> Pending => _pending;
@@ -56,6 +62,9 @@ public sealed class MatchSession
         _pending.Add(command);
     }
 
+    /// <summary>Moves the match speed by whole steps, stopping at either end. Speed changes how fast ticks come, never what they do.</summary>
+    public void ChangeSpeed(int steps) => _speed = Math.Clamp(_speed + steps, 0, Speeds.Count - 1);
+
     /// <summary>Runs the ticks that are due after this much real time and returns how many ran.</summary>
     public int Advance(double seconds)
     {
@@ -64,7 +73,7 @@ public sealed class MatchSession
             return 0;
         }
 
-        _accumulated += seconds;
+        _accumulated += seconds * SpeedPercent / 100;
         int ticks = 0;
         while (_accumulated >= TickSeconds && ticks < MaxTicksPerAdvance && !Simulation.World.MatchEnded)
         {

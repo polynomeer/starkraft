@@ -74,6 +74,24 @@ public sealed class Selection
         return null;
     }
 
+    public int? TrainerOf(string unitType) => FirstBuilding(
+        (id, def) => def.SupportsTraining && Produces(id, _simulation.Content.UnitOrNull(unitType)?.ProducerTypes));
+
+    public int? ResearcherOf(string techId) => FirstBuilding(
+        (id, def) => def.SupportsResearch && Produces(id, _simulation.Content.TechOrNull(techId)?.ProducerTypes));
+
+    /// <summary>As in the core: a finished building, and an empty producer list means any of them will do.</summary>
+    private bool Produces(int building, IReadOnlyList<string>? producerTypes)
+    {
+        if (producerTypes == null || _world.ConstructionSites.Has(building))
+        {
+            return false;
+        }
+
+        string type = _world.Tags.Get(building).TypeId;
+        return producerTypes.Count == 0 || System.Linq.Enumerable.Contains(producerTypes, type);
+    }
+
     public bool IsWorker(int id) =>
         !_world.Footprints.Has(id)
         && _simulation.Content.UnitOrNull(_world.Tags.Get(id).TypeId)?.Archetype == ConstructionSystem.WorkerArchetype;

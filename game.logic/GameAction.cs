@@ -21,6 +21,9 @@ public abstract record GameAction
     public sealed record CancelTrain : GameAction;
     public sealed record CancelResearch : GameAction;
     public sealed record TogglePause : GameAction;
+    public sealed record Slower : GameAction;
+    public sealed record Faster : GameAction;
+    public sealed record Restart : GameAction;
     public sealed record ToggleHelp : GameAction;
     public sealed record Escape : GameAction;
 }
@@ -42,6 +45,9 @@ public sealed class Hotkeys
         ["T"] = new GameAction.CancelTrain(),
         ["Y"] = new GameAction.CancelResearch(),
         ["Space"] = new GameAction.TogglePause(),
+        ["BracketLeft"] = new GameAction.Slower(),
+        ["BracketRight"] = new GameAction.Faster(),
+        ["F5"] = new GameAction.Restart(),
         ["F1"] = new GameAction.ToggleHelp(),
         ["Escape"] = new GameAction.Escape(),
     };
@@ -75,4 +81,18 @@ public sealed class Hotkeys
     }
 
     public GameAction? ActionFor(string key) => _actions.GetValueOrDefault(key);
+
+    /// <summary>The key to print on a button, or null if the action has none.</summary>
+    public string? KeyFor(GameAction action)
+    {
+        foreach ((string key, GameAction bound) in _actions)
+        {
+            if (bound == action)
+            {
+                return key;
+            }
+        }
+
+        return null;
+    }
 }

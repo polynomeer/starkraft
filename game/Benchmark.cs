@@ -128,7 +128,7 @@ public sealed class Benchmark
         Engine.MaxFps = 0;
         if (_wholeMap)
         {
-            main.Camera.Zoom = new Vector2(WholeMapZoom, WholeMapZoom);
+            main.Camera.SetZoom(WholeMapZoom);
             main.Camera.CentreOn(new Vector2(32f, 32f));
         }
 

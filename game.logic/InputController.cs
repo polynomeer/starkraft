@@ -61,6 +61,9 @@ public sealed class InputController
         session.AfterTick += _ => DropDead();
     }
 
+    /// <summary>The host starts a new match; this controller belongs to the old one.</summary>
+    public event Action? RestartRequested;
+
     public Selection Selection { get; }
     public ArmedMode Armed { get; private set; }
 
@@ -110,6 +113,15 @@ public sealed class InputController
             case GameAction.TogglePause:
                 _session.Paused = !_session.Paused;
                 break;
+            case GameAction.Slower:
+                _session.ChangeSpeed(-1);
+                break;
+            case GameAction.Faster:
+                _session.ChangeSpeed(1);
+                break;
+            case GameAction.Restart:
+                RestartRequested?.Invoke();
+                break;
             case GameAction.ToggleHelp:
                 HelpOverlayOpen = !HelpOverlayOpen;
                 _drag = null;
@@ -121,6 +133,25 @@ public sealed class InputController
                 Report(_orders.Immediate(action));
                 break;
         }
+    }
+
+    /// <summary>A roster click: keeps just this one of the selection.</summary>
+    public void SelectOnly(int id)
+    {
+        if (!OverlayOpen && Selection.Contains(id))
+        {
+            Selection.Replace(new[] { id });
+            DropDead();
+            _feedback.Add(new InputFeedback(FeedbackKind.SelectionChanged));
+        }
+    }
+
+    /// <summary>For the menu button. The Escape key reaches the same overlay only after cancelling everything else.</summary>
+    public void OpenPauseOverlay()
+    {
+        HelpOverlayOpen = false;
+        PauseOverlayOpen = true;
+        _drag = null;
     }
 
     public void LeftPress(ScreenPoint at, Modifiers modifiers = Modifiers.None)

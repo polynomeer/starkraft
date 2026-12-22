@@ -20,7 +20,22 @@ public partial class CameraRig : Camera2D
     {
         _view = view;
         _mapSize = new Vector2(mapWidth, mapHeight);
-        Zoom = new Vector2(DefaultZoom, DefaultZoom);
+        SetZoom(DefaultZoom);
+    }
+
+    /// <summary>The view centre sits in the middle of the space the HUD leaves free.</summary>
+    public void SetZoom(float zoom)
+    {
+        Zoom = new Vector2(zoom, zoom);
+        Offset = new Vector2(0f, (Hud.BottomHeight - Hud.TopHeight) / 2f / zoom);
+    }
+
+    /// <summary>The part of the canvas between the HUD bars.</summary>
+    public Rect2 VisibleCanvas()
+    {
+        Vector2 screen = GetViewportRect().Size;
+        Transform2D toCanvas = GetViewport().CanvasTransform.AffineInverse();
+        return toCanvas * new Rect2(0f, Hud.TopHeight, screen.X, screen.Y - Hud.TopHeight - Hud.BottomHeight);
     }
 
     public void CentreOn(Vector2 world)
@@ -71,7 +86,7 @@ public partial class CameraRig : Camera2D
     {
         float zoom = Mathf.Clamp(Zoom.X * factor, MinZoom, MaxZoom);
         Vector2 moved = pointerCanvas + (Position - pointerCanvas) * (Zoom.X / zoom);
-        Zoom = new Vector2(zoom, zoom);
+        SetZoom(zoom);
         CentreOn(_view.CanvasToWorld(moved));
     }
 }

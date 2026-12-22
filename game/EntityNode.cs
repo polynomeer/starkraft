@@ -18,6 +18,7 @@ public partial class EntityNode : Node2D
 
     public bool IsBuilding { get; private set; }
 
+    /// <summary>Units and resources: a small upright sprite on its feet.</summary>
     public static EntityNode ForUnit(Sprite sprite, Color tint)
     {
         var node = new EntityNode();
@@ -32,22 +33,6 @@ public partial class EntityNode : Node2D
         int tiles = footprint.Width + footprint.Height;
         float scale = tiles * Iso.TileWidth / 2f / sprite.Texture.GetWidth();
         node.AddBody(sprite, scale, tiles * Iso.TileHeight / 4f, tint);
-        return node;
-    }
-
-    public static EntityNode ForResource(ResourceKind kind)
-    {
-        var node = new EntityNode();
-        Color color = kind == ResourceKind.Gas ? new Color("5fb8a8") : new Color("c9a04a");
-        foreach ((float x, float y, float size) in new[] { (-16f, -4f, 20f), (12f, -8f, 24f), (0f, 6f, 16f) })
-        {
-            node.AddChild(new Polygon2D
-            {
-                Color = color.Darkened(0.02f * size - 0.3f),
-                Polygon = new[] { new Vector2(x - size / 2, y), new Vector2(x, y - size * 1.5f), new Vector2(x + size / 2, y), new Vector2(x, y + size / 4) },
-            });
-        }
-
         return node;
     }
 

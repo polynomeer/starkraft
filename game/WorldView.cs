@@ -111,7 +111,7 @@ public partial class WorldView : Node2D
     {
         if (_world.ResourceNodes.TryGet(id, out ResourceNode resource))
         {
-            return EntityNode.ForResource(resource.Kind);
+            return EntityNode.ForUnit(_art.Sprite(resource.Kind == ResourceKind.Gas ? "gas" : "ore"), Colors.White);
         }
 
         Sprite sprite = _art.Sprite(_world.Tags.Get(id).TypeId);
